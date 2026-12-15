@@ -1,10 +1,8 @@
-#!name=iscreen 会员解锁
-#!desc=解锁Pro
-
+#!name=iScreen 会员解锁
+#!desc=iScreen 会员解锁规则
 
 [Script]
-iscreen = type=http-response,pattern=^http[s]?:\/\/cs.kuso.xyz\/configs,requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/edcjason/QuantumultX/main/iScreen.js
-
+iScreen会员解锁 = type=http-response,pattern=^https:\/\/buy\.itunes\.apple\.com\/verifyReceipt$,requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/edcjason/QuantumultX/main/iScreen.js
 
 [MITM]
-hostname= %APPEND% cs.kuso.xyz
+hostname = %APPEND% buy.itunes.apple.com
