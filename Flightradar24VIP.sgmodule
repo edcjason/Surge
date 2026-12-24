@@ -2,7 +2,7 @@
 #!desc=调试版
 
 [Script]
-Flightradar24会员解锁 = type=http-request,pattern=^https?:\/\/mobile\.flightradar24\.com\/mobile\/(user-session|\w{9}),requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/edcjason/Suege/main/Flightradar24.VIP.js
+Flightradar24会员解锁 = type=http-request,pattern=^https?:\/\/mobile\.flightradar24\.com\/mobile\/(user-session|\w{9}),requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/edcjason/Surge/main/Flightradar24.VIP.js
 
 [MITM]
 hostname = %APPEND% mobile.flightradar24.com
