@@ -1,5 +1,6 @@
 #!name=Flightradar24 会员解锁
-#!desc=调试版
+#!desc=Flightradar24自用调试版
+#!category=EDCWork
 
 [Script]
 Flightradar24会员解锁 = type=http-request,pattern=^https?:\/\/mobile\.flightradar24\.com\/mobile\/(user-session|\w{9}),requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/edcjason/Surge/main/Flightradar24.VIP.js
