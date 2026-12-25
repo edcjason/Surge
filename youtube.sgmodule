@@ -1,0 +1,23 @@
+#!name=YouTube Enhance
+#!desc=拦截广告。支持后台播放、画中画、最高 4 倍速播放及便捷的移动端操控。基于 Maasea 的代码（采用 Apache-2.0 协议）。.
+#!category=EDCWork
+#!arguments=屏蔽上传：开启，屏蔽短视频：关闭，自动高清：开启，屏蔽游戏：开启，屏蔽竖屏直播：关闭，跳过内容：开启，屏蔽商店：开启，屏蔽AI：开启，移动模式：开启
+#!arguments-desc=block_upload\n  └ Remove upload tab\nblock_shorts\n  └ Remove Shorts tab\nauto_hd\n  └ Prefer highest offered resolution; Premium bitrate when authorized\nblock_games\n  └ Remove Playables on homepage\nblock_vertical_live\n  └ Remove Vertical live on homepage\njump_ahead\n  └  Enable Jump Ahead button\nblock_store\n  └  Remove creator stores, product cards and overlays\nblock_ai\n  └ Remove Ask, AI summaries and related controls\non_the_go\n  └ On-the-go controls when compatible UI components are available
+#!requirement=SYSTEM = 'iOS'
+
+[Script]
+youtube.enhance.ad-break = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$,engine=jsc,script-path=https://raw.githubusercontent.com/edcjason/Surge/main/youtube/request.js
+youtube.enhance.response = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(?:\?.*)?$,requires-body=1,max-size=8388608,binary-body-mode=1,engine=webview,script-path=https://raw.githubusercontent.com/edcjason/Surge/main/youtube/response.js,argument="blockUpload={{{block_upload}}}&blockShorts={{{block_shorts}}}&blockGames={{{block_games}}}&blockVerticalLive={{{block_vertical_live}}}&jumpAhead={{{jump_ahead}}}&autoHd={{{auto_hd}}}&blockStore={{{block_store}}}&blockAi={{{block_ai}}}&onTheGo={{{on_the_go}}}"
+youtube.enhance.key = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:config|log_event)(?:\?.*)?$,requires-body=1,max-size=4194304,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/edcjason/Surge/main/youtube/key.js
+# Discovery probes use owc=yes/1, pai=0 and pvi=0. Keep numbered or acknowledged playback requests.
+youtube.enhance.ump = type=http-response,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$,requires-body=1,max-size=8388608,binary-body-mode=1,engine=webview,script-path=https://raw.githubusercontent.com/edcjason/Surge/main/youtube/ump.js,argument="blockGames={{{block_games}}}&blockVerticalLive={{{block_vertical_live}}}&jumpAhead={{{jump_ahead}}}&autoHd={{{auto_hd}}}&blockStore={{{block_store}}}&blockAi={{{block_ai}}}&onTheGo={{{on_the_go}}}"
+youtube.enhance.init = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$,requires-body=1,max-size=1048576,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/edcjason/Surge/main/youtube/request.js,argument="autoHd={{{auto_hd}}}"
+youtube.enhance.auto-hd = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/videoplayback(?:\?.*)?$,requires-body=1,max-size=1048576,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/edcjason/Surge/main/youtube/request.js,argument="autoHd={{{auto_hd}}}" #!REQUIREMENT "'{{{auto_hd}}}' == 'true'"
+youtube.enhance.log-event = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$,engine=jsc,script-path=https://raw.githubusercontent.com/edcjason/Surge/main/youtube/request.js
+
+[URL Rewrite]
+^https:\/\/www\.youtube\.com\/(pagead|pcs)\/ - reject
+^https:\/\/s\.youtube\.com\/api\/stats\/ads - reject
+
+[MITM]
+hostname = %APPEND% *.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com
