@@ -1,5 +1,5 @@
 #!name=YouTube Enhance
-#!desc=拦截广告。支持后台播放、画中画、最高 4 倍速播放及便捷的移动端操控。基于 Maasea 的代码（采用 Apache-2.0 协议）。.
+#!desc=拦截广告。支持后台播放、画中画、最高 4 倍速播放及便捷的移动端操控。基于 Maasea 的代码（采用 Apache-2.0 协议）。
 #!category=EDCWork
 #!arguments=block_upload:true,block_shorts:false,auto_hd:true,block_games:true,block_vertical_live:false,jump_ahead:true,block_store:true,block_ai:true,on_the_go:true
 #!arguments-desc=block_upload\n  └ Remove upload tab\nblock_shorts\n  └ Remove Shorts tab\nauto_hd\n  └ Prefer highest offered resolution; Premium bitrate when authorized\nblock_games\n  └ Remove Playables on homepage\nblock_vertical_live\n  └ Remove Vertical live on homepage\njump_ahead\n  └  Enable Jump Ahead button\nblock_store\n  └  Remove creator stores, product cards and overlays\nblock_ai\n  └ Remove Ask, AI summaries and related controls\non_the_go\n  └ On-the-go controls when compatible UI components are available
@@ -21,3 +21,10 @@ youtube.enhance.log-event = type=http-request,pattern=^https:\/\/youtubei\.googl
 
 [MITM]
 hostname = %APPEND% *.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com
+
+[Rule]
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
+
+[Map Local]
+^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&oad data-type=text data="" status-code=200
